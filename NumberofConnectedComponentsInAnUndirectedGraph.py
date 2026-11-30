@@ -54,7 +54,7 @@ def countComponents(n, edges):
         res = n1
 
         while res != par[res]:
-            par[res] = par[par[res]]
+            par[res] = par[par[res]] # Path Compression
             res = par[res]
 
         return res
