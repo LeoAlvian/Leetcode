@@ -129,6 +129,73 @@ class Solution:
         return res
 
 
+def mergeAcc(accounts):
+    n = len(accounts)
+    par = [ i for i in range(n) ]
+    rank = [1] * n
+
+    def find(x):
+        if x != par[x]:
+            par[x] = find(par[x])
+        return par[x]
+
+    def union(n1, n2):
+        p1, p2 = find(n1), find(n2)
+        if p1 == p2:
+            return False
+        if rank[p2] > rank[p1]:
+            p1, p2 = p2, p1
+        par[p2] = p1
+        rank[p1] += rank[p2]
+        return True
+
+    # accounts = [
+    #     ["John","johnsmith@mail.com","john_newyork@mail.com"],
+    #     ["John","johnsmith@mail.com","john00@mail.com"],
+    #     ["Mary","mary@mail.com"],
+    #     ["John","johnnybravo@mail.com"]
+    #     ]
+
+    emailToAccIdx = {}
+    for i, acc in enumerate(accounts):
+        for email in acc[1:]:
+            if email in emailToAccIdx:
+                union(emailToAccIdx[email], i)
+            else:
+                emailToAccIdx[email] = i
+    # emailToAccIdx = {
+    # 'johnsmith@mail.com': 0, 
+    # 'john_newyork@mail.com': 0, 
+    # 'john00@mail.com': 1, 
+    # 'mary@mail.com': 2, 
+    # 'johnnybravo@mail.com': 3
+    # }
+    
+    emailGroup = defaultdict(list)
+    for email, i in emailToAccIdx.items():
+        leader = find(i)
+        emailGroup[leader].append(email)
+
+    # defaultdict(<class 'list'>, 
+    # {
+    # 0: ['johnsmith@mail.com', 'john_newyork@mail.com', 'john00@mail.com'], 
+    # 2: ['mary@mail.com'], 
+    # 3: ['johnnybravo@mail.com']
+    # })
+    
+    res = []
+    for i, emails in emailGroup.items():
+        name = accounts[i][0]
+        res.append([name] + sorted(emails))
+    # res = [
+    # ['John', 'john00@mail.com', 'john_newyork@mail.com', 'johnsmith@mail.com'], 
+    # ['Mary', 'mary@mail.com'], 
+    # ['John', 'johnnybravo@mail.com']
+    # ]
+    
+    return res
+
+
 accounts = [
     ["John","johnsmith@mail.com","john_newyork@mail.com"],
     ["John","johnsmith@mail.com","john00@mail.com"],
@@ -143,5 +210,8 @@ output = [
 
 s = Solution()
 res = s.mergeAcc(accounts)
+res2 = mergeAcc(accounts)
+
 print(res)
+print(res2)
 print(output)
