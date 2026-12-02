@@ -81,6 +81,13 @@ def closestMeetingNode(edges, node1, node2):
     adj = defaultdict(list)
     for i, e in enumerate(edges):
         adj[i].append(e)
+    # adj = defaultdict(<class 'list'>, 
+    # {
+    # 0: [2], 
+    # 1: [2], 
+    # 2: [3], 
+    # 3: [-1]
+    # })
 
     def bfs(src, distantMap):
         q = deque()
@@ -98,6 +105,17 @@ def closestMeetingNode(edges, node1, node2):
     bfs(node1, node1Dist)
     bfs(node2, node2Dist)
 
+    # node1d {
+    # 0: 0, 
+    # 2: 1, 
+    # 3: 2, 
+    # -1: 3}
+    # node2d {
+    # 1: 0, 
+    # 2: 1, 
+    # 3: 2, 
+    # -1: 3}
+
     res = -1
     resDist = float('inf')
     for i in range(len(edges)):
@@ -108,6 +126,53 @@ def closestMeetingNode(edges, node1, node2):
                 resDist = dist
 
     return res
+
+
+def closestMeetingNodeII(edges, node1, node2):
+    n = len(edges)
+    seen1 = [False] * n
+    seen2 = [False] * n
+    a, b = node1, node2
+    # edges = [2,2,3,-1], a = 0, b = 1
+    # seen1 = [False, False, False, False]
+    # seen2 = [False, False, False, False]
+
+
+    while a != -1 or b != -1:
+        if a != -1:
+            seen1[a] = True
+        if b != -1:
+            seen2[b] = True
+
+        # first loop
+        # seen1 [True, False, False, False]
+        # seen2 [False, True, False, False]
+        # second loop
+        # seen1 [True, False, True, False]
+        # seen2 [False, True, True, False]
+
+
+        candidates = []
+        if a != -1 and seen2[a]:
+            candidates.append(a)
+        if b != -1 and seen1[b]:
+            candidates.append(b)
+        # first loop
+        # candidates  []
+        # second loop
+        # candidates = [2, 2]
+        if candidates:
+            return min(candidates)  
+        if a != -1:
+            a = edges[a]
+            if a != -1 and seen1[a]:
+                a = -1
+        if b != -1:
+            b = edges[b]
+            if b != -1 and seen2[b]:
+                b = -1
+
+    return -1
 
 
 
@@ -123,6 +188,8 @@ node2 = 1
 output = 2
 
 res = closestMeetingNode(edges, node1, node2)
+res2 = closestMeetingNodeII(edges, node1, node2)
 
 print(res)
+print(res2)
 print(output)
