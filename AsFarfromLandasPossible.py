@@ -78,14 +78,60 @@ def maxDistance(grid):
 
 
 
+# Using BFS but slightly different in term of checking the directions which is faster on leetcode
+
+def maxDistanceII(grid):
+    n = len(grid)
+    q = deque()
+
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c]:
+                q.append([r, c])
+
+    if len(q) == n * n or not q:
+        return -1
+
+    res = 0
+    while q:
+        res += 1
+        for i in range(len(q)):
+            r, c = q.popleft()
+            if r > 0 and grid[r - 1][c] == 0:
+                grid[r - 1][c] = res
+                q.append([r - 1, c])
+            if c > 0 and grid[r][c - 1] == 0:
+                grid[r][c - 1] = res
+                q.append([r, c - 1])
+            if r < n - 1 and grid[r + 1][c] == 0:
+                grid[r + 1][c] = res
+                q.append([r + 1, c])
+            if c < n - 1 and grid[r][c + 1] == 0:
+                grid[r][c + 1] = res
+                q.append([r, c + 1])
+
+    maxRes = 1
+    for r in range(n):
+        for c in range(n):
+            res = grid[r][c]
+            maxRes = max(maxRes, res)
+
+    return maxRes
+
+
+
+
     # [1,0,1]
     # [0,0,0]
     # [1,0,1]
 
 grid = [[1,0,1],[0,0,0],[1,0,1]]
+grid2 = [[1,0,1],[0,0,0],[1,0,1]]
 output = 2
 
 res = maxDistance(grid)
+res2 = maxDistanceII(grid2)
 
 print(res)
+print(res2)
 print(output)
