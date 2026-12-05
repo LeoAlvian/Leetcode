@@ -152,6 +152,61 @@ def minimumFuelCost(roads, seats):
     return res
 
 
+# Using array manipulation and array marking with time: O(n) and space: O(n) but faster on leetcode 
+
+def minimumFuelCostII(roads, seats):
+    n = len(roads) + 1
+    graph = [ [] for _ in range(n) ]
+
+    for src, dst in roads:
+        graph[src].append(dst)
+        graph[dst].append(src)
+
+    #         [3]
+    #        /   \
+    #      [1]   [2]
+    #         \
+    #         [0]
+    #        /   \
+    #     [4]     [5]
+    #    /
+    #  [6]
+    # graph = [[1, 4, 5], [3, 0], [3], [1, 2], [0, 6], [0], [4]]
+    
+    parent = [-1] * n
+    # parent = [-1, -1, -1, -1, -1, -1, -1]
+    parent[0] = 0
+    # parent = [0, -1, -1, -1, -1, -1, -1]
+    order = [0]
+    for city in order:
+        for nei in graph[city]:
+            if nei != parent[city]:
+                parent[nei] = city
+                order.append(nei)
+                # nei = 1 city = 0   parent[nei] = city     order.append(nei)
+                # parent = [0, 0, -1, -1, -1, -1, -1]       order = [0, 1]
+                # nei = 4 city = 0
+                # parent = [0, 0, -1, -1, 0, -1, -1]        order = [0, 1, 4]
+                # nei = 5 city = 0
+                # parent = [0, 0, -1, -1, 0, 0, -1]         order = [0, 1, 4, 5]
+                # nei = 3 city = 1
+                # parent = [0, 0, -1, 1, 0, 0, -1]          order = [0, 1, 4, 5, 3]
+                # nei = 6 city = 4
+                # parent = [0, 0, -1, 1, 0, 0, 4]           order = [0, 1, 4, 5, 3, 6]
+                # nei = 2 city = 3
+                # parent = [0, 0, 3, 1, 0, 0, 4]            order = [0, 1, 4, 5, 3, 6, 2]
+
+
+
+
+    people = [1] * n
+    fuel = 0
+    for city in reversed(order[1:]):
+        fuel += (people[city] + seats - 1) // seats
+        people[parent[city]] += people[city]
+    return fuel
+
+
 
         #         [3]
         #        /   \
@@ -168,6 +223,8 @@ seats = 2
 output = 7
 
 res = minimumFuelCost(roads, seats)
+res2 = minimumFuelCostII(roads, seats)
 
 print(res)
+print(res2)
 print(output)
