@@ -117,6 +117,30 @@ def minScoreBFS(n, roads):
     return res
 
 
+
+
+# Sovling it using DSU or Union Find with slight adjustment because we not gonna utilize all the DSU function, with time: O((v + e) * α(v)) and space: O(v)
+
+def minScoreDSU(n, roads):
+    par = [ i for i in range(n + 1) ]
+
+    def find(x):
+        if x != par[x]:
+            par[x] = find(par[x])
+        return par[x]
+
+    for src, dst, dist in roads:
+        par[find(src)] = find(dst)
+
+    res = float('inf')
+    leader = find(1)
+    for src, dst, dist in roads:
+        if find(src) == leader:
+            res = min(res, dist)
+
+    return res
+
+
     #         [1]
     #     7/       \9
     #   [4] ---5--- [2]
@@ -129,7 +153,9 @@ output = 5
 
 res = minScoreDFS(n, roads)
 res2 = minScoreBFS(n, roads)
+res3 = minScoreDSU(n, roads)
 
 print(res)
 print(res2)
+print(res3)
 print(output)
