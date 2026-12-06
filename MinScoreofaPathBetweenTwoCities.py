@@ -123,19 +123,39 @@ def minScoreBFS(n, roads):
 
 def minScoreDSU(n, roads):
     par = [ i for i in range(n + 1) ]
+    # par1 = [0, 1, 2, 3, 4]
+    #         [1]
+    #     7/       \9
+    #   [4] ---5--- [2]
+    #             /6
+    #         [3]
+    # roads = [[1,2,9],[2,3,6],[2,4,5],[1,4,7]]
 
     def find(x):
         if x != par[x]:
             par[x] = find(par[x])
         return par[x]
 
+    # par1 = [0, 1, 2, 3, 4]
     for src, dst, dist in roads:
         par[find(src)] = find(dst)
+        # src = 1 dst = 2 par = [0, 2, 2, 3, 4]
+        # src = 2 dst = 3 par = [0, 2, 3, 3, 4]
+        # src = 2 dst = 4 par = [0, 2, 3, 4, 4]
+        # src = 1 dst = 4 par = [0, 4, 4, 4, 4]
+
+    # par2 = [0, 4, 4, 4, 4]
 
     res = float('inf')
     leader = find(1)
+    # leader = 4
+    # compare every node to the leader node and get the minimum distant
     for src, dst, dist in roads:
         if find(src) == leader:
+            # res = inf dist = 9
+            # res = 9 dist = 6
+            # res = 6 dist = 5
+            # res = 5 dist = 7
             res = min(res, dist)
 
     return res
