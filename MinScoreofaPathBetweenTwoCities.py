@@ -66,7 +66,7 @@ There is at least one path between 1 and n.
 # Solving it Using DFS with time: O(v + e) and space: O(v + e)
 from collections import defaultdict
 
-def minScore(n, roads):
+def minScoreDFS(n, roads):
     adj = defaultdict(list) # map of node to (neighbor, distant)
 
     for src, dst, dist in roads:
@@ -86,7 +86,35 @@ def minScore(n, roads):
     visit = set()
     dfs(1)
     return res
-    
+
+
+
+
+# Solving it Using DFS with time: O(v + e) and space: O(v + e)
+from collections import deque
+
+def minScoreBFS(n, roads):
+    adj = defaultdict(list)
+
+    for src, dst, dist in roads:
+        adj[src].append((dst, dist))
+        adj[dst].append((src, dist)) 
+
+    q = deque()
+    q.append(1)
+    visit = set()
+    visit.add(1)
+    res = float('inf')
+
+    while q:
+        node = q.popleft()
+        for nei, dist in adj[node]:
+            res = min(res, dist)
+            if nei not in visit:
+                visit.add(nei)
+                q.append(nei)
+
+    return res
 
 
     #         [1]
@@ -99,7 +127,9 @@ n = 4
 roads = [[1,2,9],[2,3,6],[2,4,5],[1,4,7]]
 output = 5
 
-res = minScore(n, roads)
+res = minScoreDFS(n, roads)
+res2 = minScoreBFS(n, roads)
 
 print(res)
+print(res2)
 print(output)
