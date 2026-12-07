@@ -101,6 +101,42 @@ def closedIslandDFS(grid):
 
 
 
+# Solving it using BFS with time: O(v + e) and space: O(v + e)
+from collections import deque
+
+def closedIslandBFS(grid):
+    ROWS, COLS = len(grid), len(grid[0])
+    directions = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+    visit = set()
+    res = 0
+
+    def bfs(r, c):
+        q = deque([(r, c)])
+        visit.add((r, c))
+        is_closed = True
+
+        while q:
+            row, col = q.popleft()
+            for dr, dc in directions:
+                nr, nc = row + dr, col + dc
+                if nr < 0 or nr >= ROWS or nc < 0 or nc >= COLS:
+                    is_closed = False
+                    continue
+                if grid[nr][nc] or (nr, nc) in visit:
+                    continue
+                visit.add((nr, nc))
+                q.append((nr, nc))
+        return is_closed
+
+    for r in range(ROWS):
+        for c in range(COLS):
+            if not grid[r][c] and (r, c) not in visit:
+                res += bfs(r, c)
+    return res
+
+
+
+
         # [1,1,1,1,1,1,1,0]
         # [1,0,0,0,0,1,1,0]
         # [1,0,1,0,1,1,1,0]
@@ -111,6 +147,8 @@ grid = [[1,1,1,1,1,1,1,0],[1,0,0,0,0,1,1,0],[1,0,1,0,1,1,1,0],[1,0,0,0,0,1,0,1],
 output = 2
 
 res = closedIslandDFS(grid)
+res2 = closedIslandBFS(grid)
 
 print(res)
+print(res2)
 print(output)
