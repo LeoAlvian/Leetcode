@@ -123,6 +123,53 @@ def regionsBySlashesDFS(grid):
 
 
 
+
+# Solving it using DSU or Union Find with faster time on leetcode
+
+def regionsBySlashesDSU(grid):
+    n = len(grid)
+    w = n + 1
+
+    par = list(range(w * w))
+    # par = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    for i in range(n):
+        par[i] = 0
+        par[w * (i + 1)] = 0
+        par[~(w * (i + 1))] = 0  # ~ meaning the opposite index of the arr
+        par[~i] = 0              # if arr[~0] == arr[-1]
+
+    # par = [0, 0, 0, 0, 4, 0, 0, 0, 0]
+
+    def find(x):
+        while par[x] != x:
+            par[x] = par[par[x]]
+            x = par[x]
+        return x
+
+    regions = 1
+
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] == "\\":
+                u = r * w + c
+                v = (r + 1) * w + c + 1
+            elif grid[r][c] == "/":
+                u = r * w + c + 1
+                v = (r + 1) * w + c
+            else:
+                continue
+
+            pu = find(u)
+            pv = find(v)
+            if pu == pv:
+                regions += 1
+            else:
+                par[pu] = pv
+
+    return regions
+
+
+
 # Example 4:
 
 #     [ ][ ][/][ ][ ][/]
@@ -137,6 +184,8 @@ grid = ["//","//"]
 output = 4
 
 res = regionsBySlashesDFS(grid)
+res2 = regionsBySlashesDSU(grid)
 
 print(res)
+print(res2)
 print(output)
