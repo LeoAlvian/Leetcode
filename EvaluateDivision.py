@@ -91,6 +91,7 @@ Ai, Bi, Cj, Dj consist of lower case English letters and digits.
 # all the weight while we traverse through it
 
 
+# Solving it using BFS with time: O(e + v) and space: O(e + v)
 from collections import defaultdict, deque
 
 def evalDivision(equat, val, quer):
@@ -100,7 +101,7 @@ def evalDivision(equat, val, quer):
         adj[a].append([b, val[i]])
         adj[b].append([a, 1 / val[i]])
 
-    def bfs(src, target):
+    def bfs(src, target): # src is numerator and target is denumerator
         if src not in adj or target not in adj:
             return -1
 
@@ -123,10 +124,44 @@ def evalDivision(equat, val, quer):
 
 
 
+# Solving it using DFS with time: O(e + v) and space: O(e + v)
+
+def calcEquationDFS(eq, val, q):
+    adj = defaultdict(list)
+
+    for i, el in enumerate(eq):
+        a, b = el
+        adj[a].append([b, val[i]])
+        adj[b].append([a, 1 / val[i]])
+
+    def dfs(n1, n2, visit):
+        if n1 not in adj or n2 not in adj:
+            return -1
+        if n1 == n2:
+            return 1
+
+        visit.add(n1)
+
+        for nei, weight in adj[n1]:
+            if nei not in visit:
+                res = dfs(nei, n2, visit)
+                if res != -1:
+                    return round(weight * res, 2)
+
+        return -1
+
+    return [dfs(q1, q2, set()) for q1, q2 in q ]
+
+
+
 equations = [["a","b"],["b","c"],["bc","cd"], ["b", "bc"]]
 values    = [   1.5   ,   2.5   ,    5.0    ,     0.2] 
 queries = [["a","c"],["c","b"],["bc","cd"],["cd","bc"], ["cd", "a"]]
 output = [3.75000,0.40000,5.00000,0.20000, 0.67]
+
 ed = evalDivision(equations, values, queries)
+res = calcEquationDFS(equations, values, queries)
+
 print(ed)
+print(res)
 print(output)
