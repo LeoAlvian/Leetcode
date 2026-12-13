@@ -93,6 +93,7 @@ Ai, Bi, Cj, Dj consist of lower case English letters and digits.
 
 # Solving it using BFS with time: O(e + v) and space: O(e + v)
 from collections import defaultdict, deque
+import time
 
 def evalDivision(equat, val, quer):
     adj = defaultdict(list)  # Map a -> [b, a/b]
@@ -153,15 +154,66 @@ def calcEquationDFS(eq, val, q):
     return [dfs(q1, q2, set()) for q1, q2 in q ]
 
 
+# Solving it using DSU or Union Find with time: O((e + v) log e) and space: O(e + v)
+
+class UnionFind:
+    def __init__(self):
+        self.par = {}
+        self.weight = {}
+
+    def add(self, x):
+        if x not in self.par:
+            self.par[x] = x
+            self.weight[x] = 1.0
+
+    def find(self, x):
+        if x != self.par[x]:
+            ori_par = self.par[x]
+            self.par[x] = self.find(self.par[x])
+            self.weight[x] *= self.weight[ori_par]
+        return self.par[x]
+
+    def union(self, n1, n2, value):
+        self.add(n1)
+        self.add(n2)
+        p1, p2 = self.find(n1), self.find(n2)
+        if p1 != p2:
+            self.par[p1] = p2
+            self.weight[p1] = value * self.weight[n2] / self.weight[n1]
+
+    def get_ratio(self, n1, n2):
+        if n1 not in self.par or n2 not in self.par or self.find(n1) != self.find(n2):
+            return -1.0
+        return round(self.weight[n1] / self.weight[n2], 2)
+
+def calcEquationDSU(eq, value, q):
+    uf = UnionFind()
+
+    for (a, b), val in zip(eq, value):
+        uf.union(a, b, val)
+
+    return [uf.get_ratio(a, b) for a, b in q]
+
+
+
 
 equations = [["a","b"],["b","c"],["bc","cd"], ["b", "bc"]]
 values    = [   1.5   ,   2.5   ,    5.0    ,     0.2] 
 queries = [["a","c"],["c","b"],["bc","cd"],["cd","bc"], ["cd", "a"]]
 output = [3.75000,0.40000,5.00000,0.20000, 0.67]
 
+t0ed = time.time()
+time.sleep(1)
 ed = evalDivision(equations, values, queries)
+t1ed = time.time()
+time.sleep(1)
 res = calcEquationDFS(equations, values, queries)
+t1res = time.time()
+time.sleep(1)
+res2 = calcEquationDSU(equations, values, queries)
+t1res2 = time.time()
 
-print(ed)
-print(res)
+print(ed, t1ed - t0ed) # 0.0491695404052734 second
+print(res, t1res - t1ed) # 0.0139985084533691 second
+print(res2, t1res2 - t1res) # 0.0127644538879395 second
 print(output)
