@@ -107,6 +107,12 @@ def maximumDetonation(bombs):
                 adj[i].append(j)
             if d <= z2:
                 adj[j].append(i)
+    # adj =  {
+    # 0: [1, 2], 
+    # 2: [1, 3], 
+    # 3: [1, 2, 4], 
+    # 4: [2, 3]
+    #}
 
     def dfs(bomb, visit):
         if bomb in visit:
