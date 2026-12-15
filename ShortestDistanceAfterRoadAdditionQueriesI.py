@@ -235,11 +235,49 @@ def shortestDistanceAfterQueries(n, queries):
 
 
 
+def shortestDistanceAfterQueriesII(n, queries):
+    adj = [[i + 1] for i in range(n - 1)]
+    adj.append([])
+    # adj = [[1], [2], [3], [4], [5], []]
+
+    dist = [i for i in range(n)]
+    res = []
+    # dist = [0, 1, 2, 3, 4, 5]
+
+    for src, dst in queries:
+        # queries = [[1,4],[0,3],[0,5]]
+        adj[src].append(dst)
+        # adj = [[1, 3, 5], [2, 4], [3], [4], [5], []]
+
+        if dist[src] + 1 < dist[dst]:
+            dist[dst] = dist[src] + 1
+            # dist = [0, 1, 2, 3, 2, 5]
+            # dist = [0, 1, 2, 1, 2, 3]
+            # dist = [0, 1, 2, 1, 2, 1]
+            q = deque([dst])
+
+            while q: 
+                node = q.popleft()
+
+                for nei in adj[node]:
+                    if dist[node] + 1 < dist[nei]:
+                        dist[nei] = dist[node] + 1
+                        # dist = [0, 1, 2, 3, 2, 3]
+                        q.append(nei)
+        
+        res.append(dist[n - 1])
+        
+    return res
+
+
+
 n = 6
 queries = [[1,4],[0,3],[0,5]]
 output = [3,3,1]
 
 res = shortestDistanceAfterQueries(n, queries)
+res2 = shortestDistanceAfterQueriesII(n, queries)
 
 print(res)
+print(res2)
 print(output)
