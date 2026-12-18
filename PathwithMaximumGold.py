@@ -63,6 +63,19 @@ def getMaximumGold(grid):
         directions = [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]
         for nr, nc in directions:
             res = max(res, grid[r][c] + dfs(nr, nc, visit))
+        
+        # This code below not gonna work because it's add all value, we need all values that only we visit once
+        # res = max(res, grid[r][c] + dfs(r + 1, c, visit) +
+        # dfs(r - 1, c, visit) +
+        # dfs(r, c + 1, visit) +
+        # dfs(r, c - 1, visit))
+        
+        # if you want to work you need to do it this way
+        # res = max(res, grid[r][c] + dfs(r + 1, c, visit))
+        # res = max(res, grid[r][c] + dfs(r - 1, c, visit))
+        # res = max(res, grid[r][c] + dfs(r, c + 1, visit))
+        # res = max(res, grid[r][c] + dfs(r, c - 1, visit))
+
         visit.remove((r, c))
         return res
 
