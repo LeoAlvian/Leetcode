@@ -70,7 +70,7 @@ The input is generated such that edges represents a valid tree.
 
 
 # Solving it using DFS with time: O(n) and space: O(n)
-from collections import defaultdict
+from collections import defaultdict, deque
 
 def maxKDivisibleComponents(n, edges, values, k):
     adj = defaultdict(list)
@@ -96,6 +96,51 @@ def maxKDivisibleComponents(n, edges, values, k):
 
 
 
+# Solving it using Topological sort with time: O(n) and space: O(n)
+# this algorithm is not gonna have a maximum depth call error as the algorithm above if the input is so big
+
+
+def maxKDivisibleComponentsII(n, edges, values, k):
+    if n == 1:
+        return 1
+
+    adj = [[] for _ in range(n)]
+    degree = [0] * n
+    for n1, n2 in edges:
+        adj[n1].append(n2)
+        adj[n2].append(n1)
+        degree[n1] += 1
+        degree[n2] += 1
+
+    # edges  = [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]]
+    # adj    = [[1, 2], [0, 3, 4], [0, 5, 6], [1], [1], [2], [2]]
+    # degree = [2, 3, 3, 1, 1, 1, 1] degree = edge
+
+    rem = [v % k for v in values]
+    visited = [False] * n
+    q = deque(i for i in range(n) if degree[i] == 1)  # record all leave node
+    components = 0
+
+    # rem     = [0, 0, 0, 1, 2, 2, 1]   reminder
+    # visited = [False, False, False, False, False, False, False]
+    # q       = deque([3, 4, 5, 6])    leave node
+
+    while q:
+        node = q.popleft()
+        visited[node] = True
+        if rem[node] == 0:
+            components += 1
+        for child in adj[node]:
+            if not visited[child]:
+                rem[child] = (rem[child] + rem[node]) % k
+                degree[child] -= 1
+                if degree[child] == 1:
+                    q.append(child)
+
+    return components
+
+
+
 
 
     #           [0]:3                           [0]:3          
@@ -111,6 +156,8 @@ k = 3
 output = 3
 
 res = maxKDivisibleComponents(n, edges, values, k)
+res2 = maxKDivisibleComponentsII(n, edges, values, k)
 
 print(res)
+print(res2)
 print(output)
