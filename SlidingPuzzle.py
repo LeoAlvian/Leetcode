@@ -97,10 +97,46 @@ def slidingPuzzle(board):
 
     return -1
 
+
+# Using Tuple is faster
+
+def slidingPuzzleII(board):
+    adj = {
+        0: [1, 3],
+        1: [0, 2, 4],
+        2: [1, 5],
+        3: [0, 4],
+        4: [1, 3, 5],
+        5: [2, 4]
+    }
+
+    b = tuple(c for row in board for c in row)
+    q = deque([(b.index(0), b, 0)]) # index, board, lenght
+    visit = set()
+    visit.add(b)
+
+    while q:
+        i, b, lenght = q.popleft()
+        if b == (1, 2, 3, 4, 5, 0):
+            return lenght
+        for nei in adj[i]:
+            list_b = list(b)
+            list_b[i], list_b[nei] = list_b[nei], list_b[i]
+            s = tuple(list_b)
+            if s not in visit:
+                q.append((nei, s, lenght + 1))
+                visit.add(s)
+
+    return -1
+
 board = [[4,1,2],[5,0,3]]
 output = 5
 
+
 res = slidingPuzzle(board)
+res2 = slidingPuzzleII(board)
+
 
 print(res)
+print(res2)
 print(output)
