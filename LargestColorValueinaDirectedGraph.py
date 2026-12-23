@@ -95,6 +95,47 @@ def largestPathValue(colors, edges):
                 q.append(nei)
 
     return res if visit == n else -1
+
+
+
+
+# Solving it using DFS with time: O(v + e) and space: O(v + e)
+
+def largestPathValueDFS(colors, edges):
+    adj = defaultdict(list)
+    n = len(colors)
+    count = [[0] * 26 for i in range(n)]
+    visit = set()
+    path = set()
+    res = 0
+
+    for src, dst in edges:
+        adj[src].append(dst)
+
+    def dfs(node):
+        if node in path:
+            return float('inf')
+        if node in visit:
+            return 0
+
+        visit.add(node)
+        path.add(node)
+        colorIdx = ord(colors[node]) - ord('a')
+        count[node][colorIdx] = 1
+
+        for nei in adj[node]:
+            if dfs(nei) == float('inf'):
+                return float('inf')
+            for c in range(26):
+                count[node][c] = max((1 if c == colorIdx else 0) + count[nei][c], count[node][c])
+
+        path.remove(node)
+        return max(count[node])
+
+    for i in range(n):
+        res = max(res, dfs(i))
+
+    return -1 if res == float('inf') else res
     
 
 
@@ -109,6 +150,8 @@ output = 3
 # Explanation: The path 0 -> 2 -> 3 -> 4 contains 3 nodes that are colored "a" (red in the above image).
 
 res = largestPathValue(colors, edges)
+res2 = largestPathValueDFS(colors, edges)
 
 print(res)
+print(res2)
 print(output)
