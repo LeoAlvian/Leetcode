@@ -68,6 +68,25 @@ def minDays(n):
     return dfs(n)
 
 
+
+
+# Solving it using DFS and Caching from functools with faster time on leetcode, time: O(logn) and space: O(logn)
+# Note: @cache was added on python 3.9 and above, if you using 3.8 or belove use the lru_cache
+from functools import lru_cache
+
+def minDaysCache(n):
+    @lru_cache(maxsize=None)
+    def dfs(n):
+        if n <= 1:
+            return n
+
+        two = (n % 2) + dfs(n // 2)
+        three = (n % 3) + dfs(n // 3)
+        return 1 + min(two, three)
+
+    return dfs(n)
+
+
 n = 10
 output = 4
 # Explanation: You have 10 oranges.
@@ -78,6 +97,8 @@ output = 4
 # You need at least 4 days to eat the 10 oranges.
 
 res = minDays(n)
+res2 = minDaysCache(n)
 
 print(res)
+print(res2)
 print(output)
