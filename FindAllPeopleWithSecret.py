@@ -78,7 +78,7 @@ You can use the union-find data structure to quickly determine who knows the sec
 
 
 # Solving this problem using DFS with time: O(m logm + n) with space: O(m + n) where m is the number of meeting and n is the number of people
-from collections import defaultdict
+from collections import defaultdict, deque
 
 def findAllPeople(n, meetings, firstPerson):
     secrets  = set([0, firstPerson])
@@ -117,6 +117,39 @@ def findAllPeople(n, meetings, firstPerson):
 
 
 
+# This functions is faster on leetcode with time: O(n) and space: O(n)
+# because we didn't need to sort the adjecency list
+
+def findAllPeopleBFS(n, meetings, firstPerson):
+    graph = defaultdict(list)
+
+    for src, dst, t in meetings:
+        graph[src].append((dst, t))
+        graph[dst].append((src, t))
+
+    # graph = defaultdict(<class 'list'>, {
+    #   3: [(4, 2), (2, 1)], 
+    #   4: [(3, 2)], 
+    #   1: [(2, 1)], 
+    #   2: [(1, 1), (3, 1)]
+    #       })
+
+    secretTime = [float('inf')] * n
+    # secretTime = [inf, inf, inf, inf, inf]
+    secretTime[0] = 0
+    secretTime[firstPerson] = 0
+    # secretTime = [0, 0, inf, inf, inf]
+    q = deque([(0, 0), (firstPerson, 0)])
+    while q:
+        curNode, curTime = q.popleft()
+        if curTime > secretTime[curNode]:
+            continue
+        for nextNode, meetingTime in graph[curNode]:
+            if meetingTime >= curTime and meetingTime < secretTime[nextNode]:
+                secretTime[nextNode] = meetingTime
+                q.append((nextNode, meetingTime))
+    return [i for i in range(n) if secretTime[i] != float('inf')]
+
 
 
 n = 5
@@ -125,6 +158,8 @@ firstPerson = 1
 output = [0,1,2,3,4]
 
 res = findAllPeople(n, meetings, firstPerson)
+res2 = findAllPeopleBFS(n, meetings, firstPerson)
 
 print(res)
+print(res2)
 print(output)
