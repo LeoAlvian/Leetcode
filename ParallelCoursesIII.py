@@ -104,12 +104,37 @@ def minimumTime(n, relations, time):
     return max(max_time.values())
 
 
+# Solving it using Topological Sort with time: O(v + e) and space: O(v + e)
+
+def minimumTimeTopological(n, relations, time):
+    adj = defaultdict(list)
+    indegree = [0] * n
+    max_time = time[:]
+    for src, dst in relations:
+        adj[src - 1].append(dst - 1)
+        indegree[dst - 1] += 1
+
+    q = deque([i for i in range(n) if indegree[i] == 0])
+
+    while q:
+        node = q.popleft()
+        for nei in adj[node]:
+            max_time[nei] = max(max_time[nei], max_time[node] + time[nei])
+            indegree[nei] -= 1
+            if indegree[nei] == 0:
+                q.append(nei)
+
+    return max(max_time)
+
+
 n = 5
 relations = [[1,5],[2,5],[3,5],[3,4],[4,5]]
 time = [1,2,3,4,5]
 output = 12
 
 res = minimumTime(n, relations, time)
+res2 = minimumTimeTopological(n, relations, time)
 
 print(res)
+print(res2)
 print(output)
