@@ -96,13 +96,56 @@ def pathMinEffort(h):
             newDiff = max(diff, abs(h[r][c] - h[newR][newC]))
             heapq.heappush(minHeap, [newDiff, newR, newC])
 
+
+# Second Function using minHeap with time: O(n) and space: O(n)
+def minimumEffortPath(h):
+    ROWS, COLS = len(h), len(h[0])
+    minHeights = [ [float('inf')] * COLS for i in range(ROWS)]
+    minHeights[ROWS - 1][COLS - 1] = 0
+    # h = [[1,2,2],
+    #      [3,8,2],
+    #      [5,3,5]]
+    # minHeights = [[inf, inf, inf], 
+    #               [inf, inf, inf],   
+    #               [inf, inf, 0]]
+    # End after the iteration
+    # minHeights = [[2, inf, inf], 
+    #               [2, 5, 3], 
+    #               [2, 2, 0]]
+
+    minHeap = [(0, ROWS - 1, COLS - 1)]
+
+    while minHeap:
+        diff, r, c = heapq.heappop(minHeap)
+        if r == 0 and c == 0:
+            print(minHeights)
+            return minHeights[r][c]
+        for dr, dc in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < ROWS and 0 <= nc < COLS:
+                newV = max(diff, abs(h[r][c] - h[nr][nc]))
+                if newV < minHeights[nr][nc]:
+                    minHeights[nr][nc] = newV
+                    heapq.heappush(minHeap, (newV, nr, nc))
+        
+
+
+
+
 heights = [
     [1,2,3],
     [3,8,4],
     [5,3,5]
     ]
 heights = [[1,2,2],[3,8,2],[5,3,5]]
+
 output = 2
+
+
 pme = pathMinEffort(heights)
-print(pme)
+res = minimumEffortPath(heights)
+
+
+print(pme) # 0.0266261100769043 seconds
+print(res) # 0.0070030689239502 seconds
 print(output)

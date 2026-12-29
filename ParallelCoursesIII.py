@@ -129,11 +129,14 @@ def minimumTimeTopological(n, relations, time):
 
 n = 5
 relations = [[1,5],[2,5],[3,5],[3,4],[4,5]]
-time = [1,2,3,4,5]
+time2 = [1,2,3,4,5]
 output = 12
 
-res = minimumTime(n, relations, time)
-res2 = minimumTimeTopological(n, relations, time)
+# 0.003119945526123 second
+res = minimumTime(n, relations, time2)
+# 0.0124616622924805 second
+res2 = minimumTimeTopological(n, relations, time2)
+
 
 print(res)
 print(res2)
