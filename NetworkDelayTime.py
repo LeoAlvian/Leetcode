@@ -91,6 +91,42 @@ def networkDelayTime(times, n, k):
     return t if len(visit) == n else -1
 
 
+def networkDelayTime(times, n, k):
+    adj = [[] for i in range(n + 1)]
+
+    for src, dst, w in times:
+        adj[src].append((dst, w))
+
+    min_heap = [(0, k)]
+    dist = [float('inf')] * (n + 1)
+    # dist = [inf, inf, inf, inf, inf]
+    dist[k] = 0
+    # dist = [inf, 0, inf, inf, inf]
+
+    # Dist for every iteration
+    # dist = [inf, 0, 1, inf, inf]
+    # dist = [inf, 0, 1, inf, 4]
+    # dist = [inf, 0, 1, 2, 4]
+    # dist = [inf, 0, 1, 2, 3]
+
+    while min_heap:
+        time, node = heapq.heappop(min_heap)
+
+        if time > dist[node]:
+            continue
+
+        for nei, neiW in adj[node]:
+            new_time = time + neiW
+
+            if new_time < dist[nei]:
+                dist[nei] = new_time
+                heapq.heappush(min_heap, (new_time, nei))
+
+    ans = max(dist[1:])
+
+    return ans if ans != float('inf') else -1
+
+
 times = [[1,2,1],[2,3,1],[1,4,4],[3,4,1]]
 n = 4
 k = 1
