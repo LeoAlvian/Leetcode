@@ -91,11 +91,45 @@ def findItinerary(tickets):
 
 
 
+# Adding Second functions that is faster on leetcode
+
+def findItineraryII(tickets):
+    adj = defaultdict(list)
+    res = []
+
+    tickets.sort(reverse = True)
+    for src, dst in tickets:
+        adj[src].append(dst)
+    # adj = {
+    #       'SFO': ['ATL'], 
+    #       'JFK': ['SFO', 'ATL'],
+    #       'ATL': ['SFO', 'JFK']})
+
+    def dfs(node):
+        while adj[node]:
+            nei = adj[node].pop()
+            dfs(nei)
+        res.append(node)
+        # res = ['SFO']
+        # res = ['SFO', 'ATL']
+        # res = ['SFO', 'ATL', 'SFO']
+        # res = ['SFO', 'ATL', 'SFO', 'JFK']
+        # res = ['SFO', 'ATL', 'SFO', 'JFK', 'ATL']
+        # res = ['SFO', 'ATL', 'SFO', 'JFK', 'ATL', 'JFK']
+
+    dfs("JFK")
+    return res[::-1]
+    
+
+
+
 
 tickets = [["JFK","SFO"],["JFK","ATL"],["SFO","ATL"],["ATL","JFK"],["ATL","SFO"]]
 output = ["JFK","ATL","JFK","SFO","ATL","SFO"]
 
 res = findItinerary(tickets)
+res2 = findItineraryII(tickets)
 
 print(res)
+print(res2)
 print(output)
