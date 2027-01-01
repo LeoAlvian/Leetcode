@@ -110,12 +110,54 @@ def minCostConnectPoints(points):
     return res
 
 
+
+
+def minCostConnectPointsII(points):
+    n = len(points)
+    if n <= 1:
+        return 0
+    # points = [[0,0],[2,2],[3,10],[5,2],[7,0]]
+    px, py = points[0]
+    xs = [p[0] for p in points[1:]]
+    # xs = [2, 3, 5, 7]
+    ys = [p[1] for p in points[1:]]
+    # ys = [2, 10, 2, 0]
+    dist = [abs(x - px) + abs(y - py) for x, y in zip(xs, ys)]
+    # dist from the [0, 0] node
+    # dist = [4, 13, 7, 7]
+    total = 0
+    while dist:
+        d = min(dist)
+        i = dist.index(d)
+        total += d
+        px, py = xs[i], ys[i]
+        # remove i by swapping with last
+        last = len(dist) - 1
+        xs[i] = xs[last]
+        ys[i] = ys[last]
+        dist[i] = dist[last]
+        xs.pop()
+        ys.pop()
+        dist.pop()
+        # recalculate the dist from the cur node
+        dist = [a if a < (b := abs(x - px) + abs(y - py)) else b for a, x, y in zip(dist, xs, ys)]
+        # dist = [7, 9, 3]
+        # dist = [4, 9]
+        # dist = [9]
+        # dist = []
+
+    return total
+
+
     
 
 points = [[0,0],[2,2],[3,10],[5,2],[7,0]]
 output = 20
 
-res = minCostConnectPoints(points)
 
-print(res)
+res = minCostConnectPoints(points)
+res2 = minCostConnectPointsII(points)
+
+print(res) # 0.0080344676971436
+print(res2) # 0.0085906982421875
 print(output)
